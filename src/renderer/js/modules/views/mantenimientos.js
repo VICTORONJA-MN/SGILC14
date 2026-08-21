@@ -1,6 +1,6 @@
 import { el, qs, clear } from '../dom.js';
 import { store } from '../store.js';
-import { openModal, closeModal } from '../modal.js';
+import { openModal, closeModal, confirmModal } from '../modal.js';
 import { success, error } from '../notify.js';
 
 async function loadMantenimientos() {
@@ -159,14 +159,20 @@ export async function renderMantenimientos({ root }) {
             type: 'button',
             text: 'Eliminar',
             onClick: async () => {
-              if (confirm('¿Eliminar este mantenimiento?')) {
-                try {
-                  await window.api.mantenimientos.delete(m.id);
-                  success('Mantenimiento eliminado correctamente.');
-                  renderMantenimientos({ root });
-                } catch (err) {
-                  error('No se pudo eliminar el mantenimiento.');
-                }
+              closeModal();
+              const ok = await confirmModal({
+                title: 'Eliminar mantenimiento',
+                message: '¿Eliminar este mantenimiento? Esta acción no se puede deshacer.',
+                confirmText: 'Eliminar',
+                cancelText: 'Cancelar'
+              });
+              if (!ok) return;
+              try {
+                await window.api.mantenimientos.delete(m.id);
+                success('Mantenimiento eliminado correctamente.');
+                renderMantenimientos({ root });
+              } catch (err) {
+                error('No se pudo eliminar el mantenimiento.');
               }
             }
           })

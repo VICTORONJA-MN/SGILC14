@@ -1,3 +1,4 @@
+//db.js
 const { app } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -155,6 +156,8 @@ async function initDatabase() {
   `);
 
   await run('ALTER TABLE roles ADD COLUMN can_report INTEGER DEFAULT 0;').catch(() => {});
+
+  await run('ALTER TABLE equipos ADD COLUMN icon_id TEXT;').catch(() => {});
 
   const rolesCount = await get('SELECT COUNT(*) AS c FROM roles;');
   if ((rolesCount?.c ?? 0) === 0) {

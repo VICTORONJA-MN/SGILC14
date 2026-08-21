@@ -569,6 +569,19 @@ tr:hover td { background: var(--surface-hover); }
   border-top: 1px solid var(--border);
   display: flex; gap: 10px; justify-content: flex-end;
 }
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+}
+
+.modal-open {
+  overflow: hidden !important;
+}
 
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .form .span-2 { grid-column: span 2; }

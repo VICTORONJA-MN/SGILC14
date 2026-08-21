@@ -1,5 +1,5 @@
 import { el, clear } from '../dom.js';
-import { openModal, closeModal } from '../modal.js';
+import { openModal, closeModal, confirmModal } from '../modal.js';
 import { store } from '../store.js';
 import { success, error } from '../notify.js';
 import { getTheme, toggleTheme } from '../theme.js';
@@ -208,7 +208,13 @@ export async function renderConfiguracion({ root }) {
             class: 'btn danger',
             type: 'button',
             onClick: async () => {
-              const ok = confirm(`¿Eliminar usuario "${u.username}"?`);
+              closeModal();
+              const ok = await confirmModal({
+                title: 'Eliminar usuario',
+                message: `¿Eliminar usuario "${u.username}"? Esta acción no se puede deshacer.`,
+                confirmText: 'Eliminar',
+                cancelText: 'Cancelar'
+              });
               if (!ok) return;
               const res = await window.api.usuarios.delete(u.id);
               if (!res.ok) {

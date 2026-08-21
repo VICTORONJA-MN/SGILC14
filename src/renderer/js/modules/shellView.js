@@ -1,3 +1,4 @@
+// shellview.js
 import { el, qs, clear } from './dom.js';
 import { store } from './store.js';
 import { renderInicio } from './views/inicio.js';

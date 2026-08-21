@@ -1,3 +1,4 @@
+//main.js
 const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -34,6 +35,10 @@ async function createWindow() {
   mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
     console.error('[did-fail-load]', errorCode, errorDescription, validatedURL);
   });
+
+  // PARCHE: Remover el handler problemático de before-input-event
+  // que estaba bloqueando inputs después de eliminaciones
+  // Electron ya maneja la prevención de DevTools de forma nativa
 
   let needsBootstrap = false;
   try {
@@ -105,6 +110,23 @@ ipcMain.handle('app:getAssetsPath', () => {
     ? path.join(process.resourcesPath, 'assets')
     : path.join(__dirname, '../../assets');
   return assetsPath.replace(/\\/g, '/');
+});
+
+// Lista los SVGs disponibles en assets/icons/
+ipcMain.handle('icons:list', () => {
+  const iconsDir = app.isPackaged
+    ? path.join(process.resourcesPath, 'assets', 'icons')
+    : path.join(__dirname, '../../assets/icons');
+
+  if (!fs.existsSync(iconsDir)) return [];
+
+  return fs.readdirSync(iconsDir)
+    .filter(f => f.endsWith('.svg'))
+    .sort()
+    .map(filename => {
+      const svgContent = fs.readFileSync(path.join(iconsDir, filename), 'utf-8');
+      return { filename, svgContent };
+    });
 });
 
 ipcMain.handle('auth:sessionStatus', async () => auth.sessionStatus());

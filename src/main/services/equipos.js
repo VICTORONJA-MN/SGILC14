@@ -43,20 +43,22 @@ async function createEquipo(payload) {
     categoria,
     estado,
     foto_url,
+    icon_id,
     ubicacion,
     observaciones,
     fecha_mantenimiento
   } = payload || {};
 
   const res = await run(
-    `INSERT INTO equipos (nombre, serie, categoria, estado, foto_url, ubicacion, observaciones)
-     VALUES (?, ?, ?, ?, ?, ?, ?);`,
+    `INSERT INTO equipos (nombre, serie, categoria, estado, foto_url, icon_id, ubicacion, observaciones)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
     [
       nombre,
       serie || null,
       categoria,
       estado || 'activo',
       normalizeStoredFileName(foto_url),
+      icon_id || null,
       ubicacion || null,
       observaciones || null
     ]
@@ -69,7 +71,6 @@ async function createEquipo(payload) {
     );
   }
 
-  // OPTIMIZACIÓN: una sola escritura al disco al terminar toda la operación
   persistDb();
   return { ok: true, id: res.lastID };
 }
@@ -83,6 +84,7 @@ async function updateEquipo(payload) {
     categoria,
     estado,
     foto_url,
+    icon_id,
     ubicacion,
     observaciones,
     fecha_mantenimiento
@@ -90,7 +92,7 @@ async function updateEquipo(payload) {
 
   await run(
     `UPDATE equipos
-     SET nombre = ?, serie = ?, categoria = ?, estado = ?, foto_url = ?, ubicacion = ?, observaciones = ?
+     SET nombre = ?, serie = ?, categoria = ?, estado = ?, foto_url = ?, icon_id = ?, ubicacion = ?, observaciones = ?
      WHERE id = ?;`,
     [
       nombre,
@@ -98,6 +100,7 @@ async function updateEquipo(payload) {
       categoria,
       estado || 'activo',
       normalizeStoredFileName(foto_url),
+      icon_id || null,
       ubicacion || null,
       observaciones || null,
       id
@@ -113,7 +116,6 @@ async function updateEquipo(payload) {
     }
   }
 
-  // OPTIMIZACIÓN: una sola escritura al disco al terminar toda la operación
   persistDb();
   return { ok: true };
 }
@@ -121,7 +123,6 @@ async function updateEquipo(payload) {
 async function deleteEquipo(id) {
   requirePerm('delete');
   await run('DELETE FROM equipos WHERE id = ?;', [id]);
-  // OPTIMIZACIÓN: una sola escritura al disco al terminar toda la operación
   persistDb();
   return { ok: true };
 }
@@ -139,7 +140,6 @@ async function savePhoto({ equipoId, originalName, bytesBase64 }) {
   const buffer = Buffer.from(bytesBase64, 'base64');
   fs.writeFileSync(filePath, buffer);
 
-  // savePhoto solo guarda archivo en disco, no toca la DB — no se necesita persistDb()
   return { ok: true, storedPath: fileName };
 }
 

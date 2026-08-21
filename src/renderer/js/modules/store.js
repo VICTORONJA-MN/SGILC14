@@ -1,3 +1,4 @@
+//store.js
 export const store = (() => {
   const state = {
     session: null,

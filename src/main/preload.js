@@ -68,5 +68,8 @@ contextBridge.exposeInMainWorld('api', {
   reportes: {
     generar: (payload) => invoke('reportes:generar', payload),
     getCategorias: () => invoke('reportes:getCategorias')
+  },
+  icons: {
+    list: () => invoke('icons:list')
   }
 });
